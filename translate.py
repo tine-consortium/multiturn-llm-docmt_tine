@@ -588,11 +588,9 @@ if __name__ == '__main__':
 
                 prompt_limit = args.max_model_len - args.max_new_tokens
 
-                while len(input_tokens) > prompt_limit and len(messages) > 2:
-                    # Preserve the first source-priming message
-                    # and the current user message.
-                    # Remove the oldest completed translation turn.
-                    del messages[1:3]
+                while len(input_tokens) > prompt_limit and len(messages) > 3:
+                    # Keep the source-priming exchange and the current request.
+                    del messages[2:4]
 
                     formatted_prompt = tokenizer.apply_chat_template(
                         messages,
@@ -650,6 +648,8 @@ if __name__ == '__main__':
                         prev_prefix[0]["content"] = (
                             system_prompt + "\n" + prev_prefix[0]["content"]
                         )
+
+            protected_length = len(prev_prefix)
 
             for segment_index, current_messages in enumerate(trans_prompt):
                 if args.is_provide_all_first:
@@ -723,6 +723,7 @@ if __name__ == '__main__':
                             prev_prefix.append(
                                 current_messages.pop(0)
                             )
+                            protected_length = 1
                         else:
                             current_messages.pop(0)
 
@@ -757,16 +758,6 @@ if __name__ == '__main__':
                         )
                         > 4000
                     ):
-                        protected_length = (
-                            3
-                            if (
-                                args.is_provide_all_first
-                                and "salamandra"
-                                in args.model_name.lower()
-                            )
-                            else 2
-                        )
-
                         if (
                             len(prev_prefix)
                             <= protected_length + 2
@@ -791,22 +782,10 @@ if __name__ == '__main__':
                         )
 
                 elif len(prev_prefix) > 50:
-                    if args.is_provide_all_first:
-                        protected_prefix = (
-                            prev_prefix[:3]
-                        )
-                        recent_history = (
-                            prev_prefix[3:][-6:]
-                        )
-                        prev_prefix = (
-                            protected_prefix
-                            + recent_history
-                        )
-                    else:
-                        prev_prefix = (
-                            [prev_prefix[0]]
-                            + prev_prefix[1:][-6:]
-                        )
+                    # Keep two complete exchanges and the pending user request.
+                    prev_prefix = (
+                        prev_prefix[:protected_length] + prev_prefix[-5:]
+                    )
 
                     text = (
                         tokenizer.apply_chat_template(
