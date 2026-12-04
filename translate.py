@@ -245,30 +245,21 @@ def get_trans_prompt(p, lang_direction, is_icl=False, is_tower=False, is_og=Fals
                              })
             else:
                 messages.append({'role': 'user',
-                             'content': user_prompt.format(source_lang, target_lang, item['source']),
+                             'content': user_prompt.format(target_lang, source_lang, item['source']),
                              })
                 messages.append({'role': 'assistant',
                              'content': f"```{item['target']}```",
                              })
-        if is_tower:
-            messages.append({'role': 'user',
-                         'content': user_tower_prompt.format(source_lang, target_lang, source_lang, p, target_lang),
-                         })
-        else:
-            messages.append({'role': 'user',
-                     'content': user_prompt.format(target_lang, source_lang, p),
+    if is_tower:
+        messages.append({'role': 'user',
+                     'content': user_tower_prompt.format(source_lang, target_lang, source_lang, p, target_lang),
                      })
     else:
-        if is_tower:
-            messages.append({'role': 'user',
-                         'content': user_tower_prompt.format(source_lang, target_lang, source_lang, p, target_lang),
-                         })
-        else:
-            messages.append({'role': 'user',
-                     'content': user_prompt.format(target_lang, source_lang, p)
-                     if is_og
-                     else user_prompt.format(source_lang, target_lang, p),
-                     })
+        messages.append({'role': 'user',
+                 'content': user_prompt.format(target_lang, source_lang, p)
+                 if is_og
+                 else user_prompt.format(source_lang, target_lang, p),
+                 })
     # print('messages', messages)
     # print('-'*100)
 
