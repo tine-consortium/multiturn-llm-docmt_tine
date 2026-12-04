@@ -51,7 +51,7 @@ def process_document(file_path, is_sentence=False, is_segment=False, n_paragraph
             for doc in processed_documents:
                 new_doc = []
                 for i in range(0, len(doc), n_paragraph):
-                    new_para = ' '.join(doc[i:min(i+n_paragraph, len(doc))])[1:]
+                    new_para = ' '.join(doc[i:min(i+n_paragraph, len(doc))])
                     new_doc.append(new_para)
 
                     #new_doc.append(doc[i:min(i+n_paragraph, len(doc))])
