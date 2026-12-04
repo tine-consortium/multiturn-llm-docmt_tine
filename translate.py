@@ -1,6 +1,7 @@
 import json
 import os
 import argparse
+import re
 from datasets import load_dataset
 from agent import VllmAgent  # Assuming the VllmAgent is in a file named agent.py
 import torch
@@ -16,6 +17,12 @@ from tqdm import tqdm
 def save_json(file_path, data):
     with open(file_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False)
+
+# Periods inside words or numbers have no following whitespace. Common
+# abbreviations can also have a period followed by whitespace within a sentence.
+SENTENCE_PERIOD = re.compile(
+    r'(?<!\b(?:Mr|Ms|Dr))(?<!\b(?:Mrs|e\.g|i\.e))(?<!\bProf)\.(?=\s|$)',
+)
 
 def process_document(file_path, is_sentence=False, is_segment=False, n_paragraph=1):
     # Open the file and read the content
@@ -35,7 +42,7 @@ def process_document(file_path, is_sentence=False, is_segment=False, n_paragraph
             for doc in processed_documents:
                 sentences = []
                 for paragraph in doc:
-                    sentences.extend(sent for sent in paragraph.split('.') if sent.strip())
+                    sentences.extend(sent for sent in SENTENCE_PERIOD.split(paragraph) if sent.strip())
                 processed_documents_2.append(sentences)
             processed_documents = processed_documents_2
         if n_paragraph != 1:
