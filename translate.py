@@ -33,19 +33,11 @@ def process_document(file_path, is_sentence=False, is_segment=False, n_paragraph
         processed_documents_2 = []
         if is_sentence:
             for doc in processed_documents:
-                #print('len(doc)', len(doc))
-                split_doc = [para.split('.') for para in doc]
-                final_doc = []
-                if n_paragraph == 1:
-                    for para in split_doc:
-                        final_doc.extend(para)
-                else:
-                    for i in range(0, len(split_doc), n_paragraph):
-                        final_doc.extend(split_doc[i:min(i+n_paragraph, len(split_doc))])
-                # delete empty elements in final_doc
-                final_doc = [sent for sent in final_doc if sent != ' ' and sent != '']
-                processed_documents_2.append(final_doc)
-                processed_documents = processed_documents_2
+                sentences = []
+                for paragraph in doc:
+                    sentences.extend(sent for sent in paragraph.split('.') if sent.strip())
+                processed_documents_2.append(sentences)
+            processed_documents = processed_documents_2
         if n_paragraph != 1:
             processed_documents_para = []
             for doc in processed_documents:
