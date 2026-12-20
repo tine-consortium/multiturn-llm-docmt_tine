@@ -28,7 +28,7 @@ def get_ddp_stratum(ddp):
         return "30-49"
     else:
         return "50+"
-    
+
 def load_jsonl(path):
     with path.open(encoding="utf-8") as f:
         return [json.loads(line) for line in f]

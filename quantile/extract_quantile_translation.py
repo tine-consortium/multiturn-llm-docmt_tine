@@ -30,7 +30,7 @@ TRANSLATION_FILES = {
         ROOT / "outputs/salamandraTA-7b-instruct"
         / "en-cy_sourceprime_mturn_gen.jsonl"
     ),
-    
+
 }
 
 OUTPUT_DIR = (
