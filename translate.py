@@ -108,6 +108,7 @@ def get_trans_prompt(p, lang_direction, is_icl=False, is_tower=False, is_og=Fals
         'en-fr': ['English', 'French'],
         'en-es': ['English', 'Spanish'],
         'en-ca': ['English', 'Catalan'],
+        'en-cy': ['English', 'Welsh'],
         'es-en': ['Spanish', 'English'],
         'en-ru': ['English', 'Russian'],
         'en-hi': ['English', 'Hindi'],
@@ -280,6 +281,7 @@ def get_context_prompt(doc_text, lang_direction, model_name):
     language_map = {
         "en-es": ("English", "Spanish"),
         "en-ca": ("English", "Catalan"),
+        "en-cy": ("English", "Welsh"),
         "en-zh": ("English", "Chinese"),
     }
 
@@ -531,6 +533,7 @@ if __name__ == '__main__':
         language_map = {
             "en-es": ("English", "Spanish"),
             "en-ca": ("English", "Catalan"),
+            "en-cy": ("English", "Welsh"),
             "en-zh": ("English", "Chinese"),
         }
 
