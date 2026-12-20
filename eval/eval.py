@@ -39,7 +39,7 @@ def eval_comet(src_file, tgt_file, ref_file, is_kiwi=True, is_ours_model=False):
     print(f"Average COMET Score: {avg_score:.4f}")
     return scores
 
-def eval_comet_ours(src_file, tgt_file, ref_file, is_kiwi=True, is_ours_model=False):
+def eval_comet_ours(src_file, tgt_file, ref_file, is_kiwi=True, is_ours_model=False, skip_canary=True):
     if is_kiwi:
         model_path = download_model("Unbabel/wmt22-cometkiwi-da")
     else:
@@ -62,9 +62,17 @@ def eval_comet_ours(src_file, tgt_file, ref_file, is_kiwi=True, is_ours_model=Fa
         for sent in item['reference_split']:
             ref_res.append(sent)
     # skip the canary guid line
-    src_res = src_res[1:]
-    tgt_res = tgt_res[1:]
-    ref_res = ref_res[1:]
+    if skip_canary:
+        src_res = src_res[1:]
+        tgt_res = tgt_res[1:]
+        ref_res = ref_res[1:]
+    # Check segment alignment
+    assert len(src_res) == len(tgt_res) == len(ref_res), (
+        f"COMET segment mismatch: "
+        f"src={len(src_res)}, "
+        f"mt={len(tgt_res)}, "
+        f"ref={len(ref_res)}"
+    )
     print(len(src_res))
     print(len(tgt_res))
     print(len(ref_res))
@@ -124,8 +132,8 @@ def compute_doc_bleu_score(doc_file, ref_file, tgt_file):
     else:
         score = corpus_bleu(tgt_doc_list, [ref_doc_list])
         return score.score
-        
-def eval_bleu(ref_file, tgt_file, data_type='txt', setting='all'):
+
+def eval_bleu(ref_file, tgt_file, data_type='txt', setting='all', skip_canary=True):
     if data_type == 'txt':
         ref_data = open(ref_file, 'r', encoding='utf-8')
         tgt_data = open(tgt_file, 'r', encoding='utf-8')
@@ -138,8 +146,9 @@ def eval_bleu(ref_file, tgt_file, data_type='txt', setting='all'):
         tgt_lines = [line['translation'] for line in tgt_lines]
     ref_lines = [line.strip() for line in ref_lines]
     tgt_lines = [line.strip() for line in tgt_lines]
-    ref_lines = ref_lines[1:] # skip the canary guid line
-    tgt_lines = tgt_lines[1:] # skip the canary guid line
+    if skip_canary:
+        ref_lines = ref_lines[1:] # skip the canary guid line
+        tgt_lines = tgt_lines[1:] # skip the canary guid line
     print(len(ref_lines))
     print(len(tgt_lines))
     from sacrebleu import corpus_bleu
